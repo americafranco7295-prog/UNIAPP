@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>UNIAPP</title>
+
+<style>
+body {
+    font-family: 'Segoe UI', sans-serif;
+    background: #f8e1e7;
+    margin: 0;
+}
+
+header {
+    text-align: center;
+    padding: 20px;
+    background: #e8a0a8;
+    color: white;
+    font-size: 26px;
+}
+
+.container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+    padding: 20px;
+}
+
+.card {
+    background: #fffaf8;
+    padding: 20px;
+    border-radius: 20px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+}
+
+h2 {
+    color: #c97b84;
+}
+
+input {
+    width: 100%;
+    padding: 10px;
+    margin-top: 8px;
+    margin-bottom: 10px;
+    border-radius: 10px;
+    border: none;
+    background: #fdecef;
+}
+
+button {
+    background: #e8a0a8;
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 12px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #d98c95;
+}
+
+.task, .grade {
+    background: #fff0f3;
+    padding: 10px;
+    border-radius: 10px;
+    margin-top: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.study-box {
+    background: #fbe4d8;
+    padding: 10px;
+    border-radius: 10px;
+    margin-top: 10px;
+}
+
+/* BOTÓN ELIMINAR CALIFICACIONES */
+.grade button {
+    background-color: #ffb3ba;
+    border: none;
+    border-radius: 8px;
+    padding: 5px;
+    cursor: pointer;
+}
+
+.grade button:hover {
+    background-color: #ff8c94;
+}
+</style>
+</head>
+
+<body>
+
+<header> Agenda Escolar </header>
+
+<div class="container">
+
+<!-- TAREAS -->
+<div class="card">
+<h2> Tareas</h2>
+<input id="taskInput" placeholder="Nueva tarea...">
+<button onclick="addTask()">Agregar</button>
+<div id="taskList"></div>
+</div>
+
+<!-- HORAS -->
+<div class="card">
+<h2> Horas de estudio</h2>
+<input id="hoursInput" type="number" placeholder="Horas hoy">
+<button onclick="addHours()">Registrar</button>
+<p id="totalHours"></p>
+</div>
+
+<!-- CALIFICACIONES -->
+<div class="card">
+<h2> Calificaciones</h2>
+<input id="subject" placeholder="Materia">
+<input id="grade" type="number" placeholder="Calificación">
+<button onclick="addGrade()">Guardar</button>
+<div id="gradeList"></div>
+<p id="average"></p>
+</div>
+
+</div>
+
+<script>
+// LOCAL STORAGE
+let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+let hours = parseInt(localStorage.getItem("hours")) || 0;
+let grades = JSON.parse(localStorage.getItem("grades")) || [];
+
+// TAREAS
+function renderTasks() {
+    let list = document.getElementById("taskList");
+    list.innerHTML = "";
+    tasks.forEach((t, i) => {
+        let div = document.createElement("div");
+        div.className = "task";
+        div.innerHTML = `${t} <button onclick="deleteTask(${i})">✔</button>`;
+        list.appendChild(div);
+    });
+}
+function addTask() {
+    let input = document.getElementById("taskInput");
+    if(input.value === "") return;
+    tasks.push(input.value);
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+    input.value = "";
+    renderTasks();
+}
+function deleteTask(i) {
+    tasks.splice(i,1);
+    localStorage.setItem("tasks", JSON.stringify(tasks));
+    renderTasks();
+}
+
+// HORAS
+function addHours() {
+    let val = parseInt(document.getElementById("hoursInput").value);
+    if(isNaN(val)) return;
+    hours += val;
+    localStorage.setItem("hours", hours);
+    renderHours();
+}
+function renderHours() {
+    document.getElementById("totalHours").textContent = "Total: " + hours + " hrs";
+}
+
+// CALIFICACIONES
+function addGrade() {
+    let subj = document.getElementById("subject").value;
+    let grade = parseFloat(document.getElementById("grade").value);
+
+    if(subj === "" || isNaN(grade)) return;
+
+    grades.push({subj, grade});
+    localStorage.setItem("grades", JSON.stringify(grades));
+    renderGrades();
+}
+
+function renderGrades() {
+    let list = document.getElementById("gradeList");
+    list.innerHTML = "";
+
+    let total = 0;
+
+    grades.forEach((g, i) => {
+        let div = document.createElement("div");
+        div.className = "grade";
+
+        div.innerHTML = `
+            ${g.subj}: ${g.grade}
+            <button onclick="deleteGrade(${i})">🗑</button>
+        `;
+
+        list.appendChild(div);
+        total += g.grade;
+    });
+
+    let avg = grades.length ? (total / grades.length).toFixed(1) : 0;
+    document.getElementById("average").textContent = "Promedio: " + avg;
+}
+
+// ELIMINAR CALIFICACIÓN
+function deleteGrade(index) {
+    grades.splice(index, 1);
+    localStorage.setItem("grades", JSON.stringify(grades));
+    renderGrades();
+}
+
+// INIT
+renderTasks();
+renderHours();
+renderGrades();
+</script>
+
+</body>
+</html>
